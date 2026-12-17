@@ -288,14 +288,16 @@ export function ExplorePage({courses, savedResources}: ExplorePageProps) {
                       {res.journalOrPublisher ? ` · ${res.journalOrPublisher}` : ''}
                     </p>
                     <div className="flex items-center gap-3 pt-1">
-                      <a
-                        href={res.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-                      >
-                        Source link <ExternalLink className="w-3 h-3" />
-                      </a>
+                      {(res.url.startsWith('https://') || res.url.startsWith('http://')) && (
+                        <a
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                          Source link <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
                       {res.doi && (
                         <span className="text-[11px] font-mono text-slate-500">DOI: {res.doi}</span>
                       )}
@@ -413,14 +415,16 @@ export function ExplorePage({courses, savedResources}: ExplorePageProps) {
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-                      >
-                        View source <ExternalLink className="w-3 h-3" />
-                      </a>
+                      {(item.url.startsWith('https://') || item.url.startsWith('http://')) && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                          View source <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
 
                       <button
                         type="button"

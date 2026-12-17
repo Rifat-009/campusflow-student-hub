@@ -1,4 +1,4 @@
-import React, {Suspense, useEffect, useState} from 'react';
+import React, {Suspense, useEffect, useRef, useState} from 'react';
 import {HashRouter, Navigate, Route, Routes} from 'react-router-dom';
 import {AppShell} from '@/src/components/common/AppShell';
 import {ErrorBoundary} from '@/src/components/common/ErrorBoundary';
@@ -9,42 +9,55 @@ import {OnboardingModal} from '@/src/components/dashboard/OnboardingModal';
 import {useCampusData} from '@/src/hooks/useCampusData';
 import {useThemeSync} from '@/src/hooks/useTheme';
 import {campusflowRepository} from '@/src/repositories/campusflowRepository';
+import {deriveInAppNotifications} from '@/src/services/notifications/notificationService';
+import {OverviewPage} from '@/src/pages/OverviewPage';
 import type {Course, ThemeMode} from '@/src/types/domain';
 
-const OverviewPage = React.lazy(() =>
-  import('@/src/pages/OverviewPage').then((m) => ({default: m.OverviewPage})),
-);
-const CoursesPage = React.lazy(() =>
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  importer: () => Promise<{default: T}>,
+) {
+  return React.lazy(async () => {
+    try {
+      return await importer();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return await importer();
+    }
+  });
+}
+
+const CoursesPage = lazyWithRetry(() =>
   import('@/src/pages/CoursesPage').then((m) => ({default: m.CoursesPage})),
 );
-const CourseDetailPage = React.lazy(() =>
+const CourseDetailPage = lazyWithRetry(() =>
   import('@/src/pages/CourseDetailPage').then((m) => ({default: m.CourseDetailPage})),
 );
-const PlannerPage = React.lazy(() =>
+const PlannerPage = lazyWithRetry(() =>
   import('@/src/pages/PlannerPage').then((m) => ({default: m.PlannerPage})),
 );
-const TasksPage = React.lazy(() =>
+const TasksPage = lazyWithRetry(() =>
   import('@/src/pages/TasksPage').then((m) => ({default: m.TasksPage})),
 );
-const AttendancePage = React.lazy(() =>
+const AttendancePage = lazyWithRetry(() =>
   import('@/src/pages/AttendancePage').then((m) => ({default: m.AttendancePage})),
 );
-const GradesPage = React.lazy(() =>
+const GradesPage = lazyWithRetry(() =>
   import('@/src/pages/GradesPage').then((m) => ({default: m.GradesPage})),
 );
-const FocusPage = React.lazy(() =>
+const FocusPage = lazyWithRetry(() =>
   import('@/src/pages/FocusPage').then((m) => ({default: m.FocusPage})),
 );
-const NotesPage = React.lazy(() =>
+const NotesPage = lazyWithRetry(() =>
   import('@/src/pages/NotesPage').then((m) => ({default: m.NotesPage})),
 );
-const AnalyticsPage = React.lazy(() =>
+const AnalyticsPage = lazyWithRetry(() =>
   import('@/src/pages/AnalyticsPage').then((m) => ({default: m.AnalyticsPage})),
 );
-const ExplorePage = React.lazy(() =>
+const ExplorePage = lazyWithRetry(() =>
   import('@/src/pages/ExplorePage').then((m) => ({default: m.ExplorePage})),
 );
-const SettingsPage = React.lazy(() =>
+const SettingsPage = lazyWithRetry(() =>
   import('@/src/pages/SettingsPage').then((m) => ({default: m.SettingsPage})),
 );
 
@@ -58,6 +71,7 @@ function CampusFlowRouterContent() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [courseModalOpen, setCourseModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const sentBrowserNotifsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
@@ -69,6 +83,45 @@ function CampusFlowRouterContent() {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  useEffect(() => {
+    if (!data.ready) return;
+    if (!data.settings.notifications.browserNotificationsEnabled) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
+    const alerts = deriveInAppNotifications({
+      assignments: data.assignments,
+      exams: data.exams,
+      courses: data.courses,
+      classSessions: data.classSessions,
+      studySessions: data.studySessions,
+      settings: data.settings,
+    }).filter((item) => item.severity === 'danger' || item.severity === 'warning');
+
+    let dispatched = 0;
+    for (const alert of alerts) {
+      if (sentBrowserNotifsRef.current.has(alert.id)) continue;
+      if (dispatched >= 3) break;
+      sentBrowserNotifsRef.current.add(alert.id);
+      dispatched += 1;
+      try {
+        new Notification(alert.title, {
+          body: alert.detail,
+          tag: alert.id,
+        });
+      } catch {
+        // Ignore environments where Notification constructor throws
+      }
+    }
+  }, [
+    data.ready,
+    data.assignments,
+    data.exams,
+    data.courses,
+    data.classSessions,
+    data.studySessions,
+    data.settings,
+  ]);
 
   const handleThemeChange = async (mode: ThemeMode) => {
     await campusflowRepository.updateSettings({theme: mode});

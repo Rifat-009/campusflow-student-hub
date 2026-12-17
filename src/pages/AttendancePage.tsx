@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
@@ -91,6 +91,13 @@ export function AttendancePage({
 
   const effectiveSimCourseId =
     courses.some((c) => c.id === simCourseId) ? simCourseId : courses[0]?.id ?? '';
+
+  useEffect(() => {
+    if (!simCourseId && courses[0]) {
+      setSimCourseId(courses[0].id);
+      setSimTarget(courses[0].targetAttendancePercent ?? settings.defaultAttendanceTarget);
+    }
+  }, [courses, simCourseId, settings.defaultAttendanceTarget]);
 
   const simCourseBreakdown = courseBreakdowns.find((b) => b.course.id === effectiveSimCourseId);
   const simulationResult = useMemo(() => {
@@ -621,6 +628,9 @@ export function AttendancePage({
                 {...form.register('date')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {form.formState.errors.date && (
+                <p className="text-xs text-red-600 mt-1">{form.formState.errors.date.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="att-stat" className="block text-sm font-medium mb-1">
@@ -646,6 +656,18 @@ export function AttendancePage({
               id="att-topic"
               {...form.register('topic')}
               placeholder="e.g. Lecture 6: Dynamic Programming"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="att-notes" className="block text-sm font-medium mb-1">
+              Notes (optional)
+            </label>
+            <textarea
+              id="att-notes"
+              rows={2}
+              {...form.register('notes')}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
             />
           </div>

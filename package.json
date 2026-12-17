@@ -2,6 +2,9 @@
   "name": "campusflow-student-hub",
   "private": true,
   "version": "1.0.0",
+  "description": "CampusFlow — Local-first student life management hub for courses, schedules, tasks, attendance, CGPA, focus sessions, notes, analytics, and scholarly discovery.",
+  "license": "MIT",
+  "author": "Arafatullah Rifat <arafatullahrifat09@gmail.com>",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

@@ -59,6 +59,23 @@ export function FocusPage({courses, studySessions, settings}: FocusPageProps) {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const completingRef = useRef(false);
 
+  const [pomoInput, setPomoInput] = useState(String(settings.pomodoroMinutes));
+  const [shortInput, setShortInput] = useState(String(settings.shortBreakMinutes));
+  const [longInput, setLongInput] = useState(String(settings.longBreakMinutes));
+  const [goalInput, setGoalInput] = useState(String(settings.dailyStudyGoalMinutes));
+
+  useEffect(() => {
+    setPomoInput(String(settings.pomodoroMinutes));
+    setShortInput(String(settings.shortBreakMinutes));
+    setLongInput(String(settings.longBreakMinutes));
+    setGoalInput(String(settings.dailyStudyGoalMinutes));
+  }, [
+    settings.pomodoroMinutes,
+    settings.shortBreakMinutes,
+    settings.longBreakMinutes,
+    settings.dailyStudyGoalMinutes,
+  ]);
+
   const courseMap = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
 
   const targetDurationSeconds = useMemo(() => {
@@ -367,12 +384,15 @@ export function FocusPage({courses, studySessions, settings}: FocusPageProps) {
                   type="number"
                   min={1}
                   max={180}
-                  value={settings.pomodoroMinutes}
-                  onChange={(e) =>
-                    campusflowRepository.updateSettings({
-                      pomodoroMinutes: Math.max(1, Number(e.target.value) || 25),
-                    })
-                  }
+                  value={pomoInput}
+                  onChange={(e) => setPomoInput(e.target.value)}
+                  onBlur={() => {
+                    const next = Math.min(180, Math.max(1, Number(pomoInput) || 25));
+                    setPomoInput(String(next));
+                    if (next !== settings.pomodoroMinutes) {
+                      void campusflowRepository.updateSettings({pomodoroMinutes: next});
+                    }
+                  }}
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm tabular-nums"
                 />
               </div>
@@ -385,12 +405,15 @@ export function FocusPage({courses, studySessions, settings}: FocusPageProps) {
                   type="number"
                   min={1}
                   max={60}
-                  value={settings.shortBreakMinutes}
-                  onChange={(e) =>
-                    campusflowRepository.updateSettings({
-                      shortBreakMinutes: Math.max(1, Number(e.target.value) || 5),
-                    })
-                  }
+                  value={shortInput}
+                  onChange={(e) => setShortInput(e.target.value)}
+                  onBlur={() => {
+                    const next = Math.min(60, Math.max(1, Number(shortInput) || 5));
+                    setShortInput(String(next));
+                    if (next !== settings.shortBreakMinutes) {
+                      void campusflowRepository.updateSettings({shortBreakMinutes: next});
+                    }
+                  }}
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm tabular-nums"
                 />
               </div>
@@ -403,12 +426,15 @@ export function FocusPage({courses, studySessions, settings}: FocusPageProps) {
                   type="number"
                   min={1}
                   max={90}
-                  value={settings.longBreakMinutes}
-                  onChange={(e) =>
-                    campusflowRepository.updateSettings({
-                      longBreakMinutes: Math.max(1, Number(e.target.value) || 15),
-                    })
-                  }
+                  value={longInput}
+                  onChange={(e) => setLongInput(e.target.value)}
+                  onBlur={() => {
+                    const next = Math.min(90, Math.max(1, Number(longInput) || 15));
+                    setLongInput(String(next));
+                    if (next !== settings.longBreakMinutes) {
+                      void campusflowRepository.updateSettings({longBreakMinutes: next});
+                    }
+                  }}
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm tabular-nums"
                 />
               </div>
@@ -421,12 +447,15 @@ export function FocusPage({courses, studySessions, settings}: FocusPageProps) {
                   type="number"
                   min={10}
                   max={720}
-                  value={settings.dailyStudyGoalMinutes}
-                  onChange={(e) =>
-                    campusflowRepository.updateSettings({
-                      dailyStudyGoalMinutes: Math.max(10, Number(e.target.value) || 120),
-                    })
-                  }
+                  value={goalInput}
+                  onChange={(e) => setGoalInput(e.target.value)}
+                  onBlur={() => {
+                    const next = Math.min(720, Math.max(10, Number(goalInput) || 120));
+                    setGoalInput(String(next));
+                    if (next !== settings.dailyStudyGoalMinutes) {
+                      void campusflowRepository.updateSettings({dailyStudyGoalMinutes: next});
+                    }
+                  }}
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-sm tabular-nums"
                 />
               </div>

@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   AlertTriangle,
   Download,
@@ -48,6 +48,13 @@ export function SettingsPage({
   const [importStrategy, setImportStrategy] =
     useState<ImportConflictStrategy>('overwrite_duplicates');
   const [importError, setImportError] = useState<string | null>(null);
+  const [attTargetInput, setAttTargetInput] = useState(String(settings.defaultAttendanceTarget));
+  const [studyGoalInput, setStudyGoalInput] = useState(String(settings.dailyStudyGoalMinutes));
+
+  useEffect(() => {
+    setAttTargetInput(String(settings.defaultAttendanceTarget));
+    setStudyGoalInput(String(settings.dailyStudyGoalMinutes));
+  }, [settings.defaultAttendanceTarget, settings.dailyStudyGoalMinutes]);
 
   const handleExportJson = async () => {
     const data = await exportBackupData();
@@ -205,12 +212,16 @@ export function SettingsPage({
               type="number"
               min={1}
               max={100}
-              value={settings.defaultAttendanceTarget}
-              onChange={(e) =>
-                campusflowRepository.updateSettings({
-                  defaultAttendanceTarget: Math.min(100, Math.max(1, Number(e.target.value) || 75)),
-                })
-              }
+              value={attTargetInput}
+              onChange={(e) => setAttTargetInput(e.target.value)}
+              onBlur={() => {
+                const next = Math.min(100, Math.max(1, Number(attTargetInput) || 75));
+                setAttTargetInput(String(next));
+                if (next !== settings.defaultAttendanceTarget) {
+                  void campusflowRepository.updateSettings({defaultAttendanceTarget: next});
+                  notify('Default attendance target updated');
+                }
+              }}
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
             />
           </div>
@@ -224,12 +235,16 @@ export function SettingsPage({
               type="number"
               min={10}
               max={720}
-              value={settings.dailyStudyGoalMinutes}
-              onChange={(e) =>
-                campusflowRepository.updateSettings({
-                  dailyStudyGoalMinutes: Math.max(10, Number(e.target.value) || 120),
-                })
-              }
+              value={studyGoalInput}
+              onChange={(e) => setStudyGoalInput(e.target.value)}
+              onBlur={() => {
+                const next = Math.min(720, Math.max(10, Number(studyGoalInput) || 120));
+                setStudyGoalInput(String(next));
+                if (next !== settings.dailyStudyGoalMinutes) {
+                  void campusflowRepository.updateSettings({dailyStudyGoalMinutes: next});
+                  notify('Daily study goal updated');
+                }
+              }}
               className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
             />
           </div>

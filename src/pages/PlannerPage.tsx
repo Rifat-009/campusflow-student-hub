@@ -725,76 +725,78 @@ export function PlannerPage({
         )}
 
         {view === 'month' && (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-            <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40">
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                <div key={d} className="px-2 py-2 text-xs font-semibold text-slate-500 text-center">
-                  {d}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7">
-              {monthDays.map((day) => {
-                const key = format(day, 'yyyy-MM-dd');
-                const dayItems = itemsByDate.get(key) ?? [];
-                const inMonth = isSameMonth(day, cursorDate);
-                const isToday = key === todayKey;
-                return (
-                  <DroppableDayCell
-                    key={key}
-                    dateKey={key}
-                    className={cn(
-                      'min-h-[108px] border-b border-r border-slate-100 dark:border-slate-800 p-1.5 flex flex-col gap-1',
-                      !inMonth && 'bg-slate-50/70 dark:bg-slate-950/40 opacity-60',
-                    )}
-                  >
-                    <div className="flex items-center justify-between px-1">
-                      <span
-                        className={cn(
-                          'text-xs font-medium tabular-nums',
-                          isToday
-                            ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                            : 'text-slate-600 dark:text-slate-400',
-                        )}
-                      >
-                        {format(day, 'd')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => openNewEvent(key)}
-                        aria-label={`Add event on ${key}`}
-                        className="text-slate-400 hover:text-slate-700"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <div className="space-y-1">
-                      {dayItems.slice(0, 3).map((item) => (
-                        <DraggableEventChip
-                          key={item.id}
-                          item={item}
-                          onClick={() => {
-                            if (item.draggableEvent) openEditEvent(item.draggableEvent);
-                            else if (item.sourceExam) openEditExam(item.sourceExam);
-                          }}
-                        />
-                      ))}
-                      {dayItems.length > 3 && (
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+            <div className="min-w-[640px]">
+              <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40">
+                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                  <div key={d} className="px-2 py-2 text-xs font-semibold text-slate-500 text-center">
+                    {d}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7">
+                {monthDays.map((day) => {
+                  const key = format(day, 'yyyy-MM-dd');
+                  const dayItems = itemsByDate.get(key) ?? [];
+                  const inMonth = isSameMonth(day, cursorDate);
+                  const isToday = key === todayKey;
+                  return (
+                    <DroppableDayCell
+                      key={key}
+                      dateKey={key}
+                      className={cn(
+                        'min-h-[108px] border-b border-r border-slate-100 dark:border-slate-800 p-1.5 flex flex-col gap-1',
+                        !inMonth && 'bg-slate-50/70 dark:bg-slate-950/40 opacity-60',
+                      )}
+                    >
+                      <div className="flex items-center justify-between px-1">
+                        <span
+                          className={cn(
+                            'text-xs font-medium tabular-nums',
+                            isToday
+                              ? 'text-indigo-600 dark:text-indigo-400 font-bold'
+                              : 'text-slate-600 dark:text-slate-400',
+                          )}
+                        >
+                          {format(day, 'd')}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => {
-                            setCursorDate(day);
-                            setView('day');
-                          }}
-                          className="text-[11px] text-indigo-600 dark:text-indigo-400 px-1 hover:underline"
+                          onClick={() => openNewEvent(key)}
+                          aria-label={`Add event on ${key}`}
+                          className="text-slate-400 hover:text-slate-700"
                         >
-                          +{dayItems.length - 3} more
+                          <Plus className="w-3 h-3" />
                         </button>
-                      )}
-                    </div>
-                  </DroppableDayCell>
-                );
-              })}
+                      </div>
+                      <div className="space-y-1">
+                        {dayItems.slice(0, 3).map((item) => (
+                          <DraggableEventChip
+                            key={item.id}
+                            item={item}
+                            onClick={() => {
+                              if (item.draggableEvent) openEditEvent(item.draggableEvent);
+                              else if (item.sourceExam) openEditExam(item.sourceExam);
+                            }}
+                          />
+                        ))}
+                        {dayItems.length > 3 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCursorDate(day);
+                              setView('day');
+                            }}
+                            className="text-[11px] text-indigo-600 dark:text-indigo-400 px-1 hover:underline"
+                          >
+                            +{dayItems.length - 3} more
+                          </button>
+                        )}
+                      </div>
+                    </DroppableDayCell>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
@@ -945,6 +947,9 @@ export function PlannerPage({
                 {...eventForm.register('date')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {eventForm.formState.errors.date && (
+                <p className="text-xs text-red-600 mt-1">{eventForm.formState.errors.date.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="ev-start" className="block text-sm font-medium mb-1">
@@ -956,6 +961,9 @@ export function PlannerPage({
                 {...eventForm.register('startTime')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {eventForm.formState.errors.startTime && (
+                <p className="text-xs text-red-600 mt-1">{eventForm.formState.errors.startTime.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="ev-end" className="block text-sm font-medium mb-1">
@@ -967,6 +975,9 @@ export function PlannerPage({
                 {...eventForm.register('endTime')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {eventForm.formState.errors.endTime && (
+                <p className="text-xs text-red-600 mt-1">{eventForm.formState.errors.endTime.message}</p>
+              )}
             </div>
           </div>
 
@@ -977,6 +988,18 @@ export function PlannerPage({
             <input
               id="ev-loc"
               {...eventForm.register('location')}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="ev-notes" className="block text-sm font-medium mb-1">
+              Notes (optional)
+            </label>
+            <textarea
+              id="ev-notes"
+              rows={2}
+              {...eventForm.register('notes')}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
             />
           </div>
@@ -1084,6 +1107,9 @@ export function PlannerPage({
                 {...examForm.register('weightPercent')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {examForm.formState.errors.weightPercent && (
+                <p className="text-xs text-red-600 mt-1">{examForm.formState.errors.weightPercent.message}</p>
+              )}
             </div>
           </div>
 
@@ -1098,6 +1124,9 @@ export function PlannerPage({
                 {...examForm.register('date')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {examForm.formState.errors.date && (
+                <p className="text-xs text-red-600 mt-1">{examForm.formState.errors.date.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="ex-start" className="block text-sm font-medium mb-1">
@@ -1109,6 +1138,9 @@ export function PlannerPage({
                 {...examForm.register('startTime')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {examForm.formState.errors.startTime && (
+                <p className="text-xs text-red-600 mt-1">{examForm.formState.errors.startTime.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="ex-end" className="block text-sm font-medium mb-1">
@@ -1130,6 +1162,18 @@ export function PlannerPage({
             <input
               id="ex-loc"
               {...examForm.register('location')}
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="ex-notes" className="block text-sm font-medium mb-1">
+              Syllabus / Notes (optional)
+            </label>
+            <textarea
+              id="ex-notes"
+              rows={2}
+              {...examForm.register('notes')}
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
             />
           </div>

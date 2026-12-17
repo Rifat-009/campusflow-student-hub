@@ -69,8 +69,8 @@ export function OverviewPage({
   onOpenNewCourse,
 }: OverviewPageProps) {
   const navigate = useNavigate();
-  const today = new Date();
-  const todayDateStr = format(today, 'yyyy-MM-dd');
+  const todayDateStr = format(new Date(), 'yyyy-MM-dd');
+  const today = useMemo(() => new Date(), [todayDateStr]);
   const todayDow = today.getDay();
 
   const greeting = useMemo(() => {

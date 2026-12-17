@@ -87,7 +87,7 @@ export function CourseFormModal({
         title: existingCourse?.title ?? '',
         creditHours: existingCourse?.creditHours ?? 3,
         instructorName: existingCourse?.instructorName ?? '',
-        semesterId: existingCourse?.semesterId ?? activeSem?.id ?? '',
+        semesterId: existingCourse?.semesterId ?? activeSem?.id ?? 'auto',
         color: existingCourse?.color ?? COURSE_COLORS[0],
         gradingScaleId: existingCourse?.gradingScaleId ?? defaultScaleId,
         status: existingCourse?.status ?? 'active',
@@ -234,10 +234,10 @@ export function CourseFormModal({
                 id="crs-sem"
                 readOnly
                 value="Current Semester (auto-created)"
-                onFocus={() => setValue('semesterId', 'auto')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"
               />
             )}
+            {errors.semesterId && <p className="text-xs text-red-600 mt-1">{errors.semesterId.message}</p>}
           </div>
 
           <div>

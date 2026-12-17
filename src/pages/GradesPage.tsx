@@ -92,7 +92,7 @@ export function GradesPage({semesters, courses, grades, settings}: GradesPagePro
     setEditingGrade(null);
     const firstBoundary = activeScale.boundaries[0];
     form.reset({
-      semesterId: defaultSemId ?? semesters[0]?.id ?? '',
+      semesterId: defaultSemId ?? semesters[0]?.id ?? 'auto',
       courseId: '',
       courseCode: '',
       courseTitle: '',
@@ -511,9 +511,11 @@ export function GradesPage({semesters, courses, grades, settings}: GradesPagePro
                   id="grd-sem"
                   readOnly
                   value="Current Semester (auto-created)"
-                  onFocus={() => form.setValue('semesterId', 'auto')}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-sm"
                 />
+              )}
+              {form.formState.errors.semesterId && (
+                <p className="text-xs text-red-600 mt-1">{form.formState.errors.semesterId.message}</p>
               )}
             </div>
             <div>
@@ -560,6 +562,9 @@ export function GradesPage({semesters, courses, grades, settings}: GradesPagePro
                 {...form.register('credits')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {form.formState.errors.credits && (
+                <p className="text-xs text-red-600 mt-1">{form.formState.errors.credits.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="grd-letter" className="block text-sm font-medium mb-1">
@@ -590,6 +595,9 @@ export function GradesPage({semesters, courses, grades, settings}: GradesPagePro
                 {...form.register('gradePoints')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {form.formState.errors.gradePoints && (
+                <p className="text-xs text-red-600 mt-1">{form.formState.errors.gradePoints.message}</p>
+              )}
             </div>
           </div>
 
@@ -704,7 +712,7 @@ export function GradesPage({semesters, courses, grades, settings}: GradesPagePro
             <span>Grade Points</span>
           </div>
           {editableBoundaries.map((b, idx) => (
-            <div key={b.letter} className="grid grid-cols-3 gap-2 items-center">
+            <div key={idx} className="grid grid-cols-3 gap-2 items-center">
               <input
                 type="text"
                 value={b.letter}

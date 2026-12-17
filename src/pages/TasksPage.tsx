@@ -11,9 +11,20 @@ import {
 import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
-import {format, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek} from 'date-fns';
+import {
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  startOfMonth,
+  startOfWeek,
+  subMonths,
+} from 'date-fns';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   Edit2,
   ExternalLink,
@@ -173,6 +184,7 @@ interface TasksPageProps {
 export function TasksPage({assignments, courses}: TasksPageProps) {
   const {notify} = useToast();
   const [view, setView] = useState<TaskView>('list');
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() => new Date());
   const [search, setSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -267,12 +279,11 @@ export function TasksPage({assignments, courses}: TasksPageProps) {
   };
 
   const calendarDays = useMemo(() => {
-    const now = new Date();
     return eachDayOfInterval({
-      start: startOfWeek(startOfMonth(now), {weekStartsOn: 1}),
-      end: endOfWeek(endOfMonth(now), {weekStartsOn: 1}),
+      start: startOfWeek(startOfMonth(calendarMonth), {weekStartsOn: 1}),
+      end: endOfWeek(endOfMonth(calendarMonth), {weekStartsOn: 1}),
     });
-  }, []);
+  }, [calendarMonth]);
 
   return (
     <div className="space-y-5">
@@ -441,17 +452,19 @@ export function TasksPage({assignments, courses}: TasksPageProps) {
                       <span className={cn('tabular-nums', overdue && 'text-red-600 dark:text-red-400 font-semibold')}>
                         {task.dueDate.slice(0, 10)} ({getRemainingDaysLabel(task.dueDate)})
                       </span>
-                      {task.resourceLinks.map((link, idx) => (
-                        <a
-                          key={idx}
-                          href={link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
-                        >
-                          Link <ExternalLink className="w-3 h-3" />
-                        </a>
-                      ))}
+                      {task.resourceLinks
+                        .filter((link) => link.startsWith('https://') || link.startsWith('http://'))
+                        .map((link, idx) => (
+                          <a
+                            key={idx}
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
+                          >
+                            Link <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ))}
                     </div>
                   </div>
                 </div>
@@ -513,38 +526,65 @@ export function TasksPage({assignments, courses}: TasksPageProps) {
           </div>
         </DndContext>
       ) : (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 font-semibold text-sm">
-            {format(new Date(), 'MMMM yyyy')} Deadlines
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span className="font-semibold text-sm">{format(calendarMonth, 'MMMM yyyy')} Deadlines</span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous month"
+                onClick={() => setCalendarMonth((d) => subMonths(d, 1))}
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setCalendarMonth(new Date())}
+                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                aria-label="Next month"
+                onClick={() => setCalendarMonth((d) => addMonths(d, 1))}
+                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-xs font-medium text-slate-500 text-center py-2">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-              <div key={d}>{d}</div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7">
-            {calendarDays.map((day) => {
-              const key = format(day, 'yyyy-MM-dd');
-              const dayTasks = filtered.filter((t) => t.dueDate.slice(0, 10) === key);
-              return (
-                <div
-                  key={key}
-                  className="min-h-[96px] border-b border-r border-slate-100 dark:border-slate-800 p-1.5 space-y-1"
-                >
-                  <div className="text-xs text-slate-500 tabular-nums">{format(day, 'd')}</div>
-                  {dayTasks.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => openEdit(t)}
-                      className="w-full text-left truncate rounded px-1.5 py-0.5 text-[11px] bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
-                    >
-                      {t.title}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
+          <div className="min-w-[640px]">
+            <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-xs font-medium text-slate-500 text-center py-2">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                <div key={d}>{d}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {calendarDays.map((day) => {
+                const key = format(day, 'yyyy-MM-dd');
+                const dayTasks = filtered.filter((t) => t.dueDate.slice(0, 10) === key);
+                return (
+                  <div
+                    key={key}
+                    className="min-h-[96px] border-b border-r border-slate-100 dark:border-slate-800 p-1.5 space-y-1"
+                  >
+                    <div className="text-xs text-slate-500 tabular-nums">{format(day, 'd')}</div>
+                    {dayTasks.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => openEdit(t)}
+                        className="w-full text-left truncate rounded px-1.5 py-0.5 text-[11px] bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
+                      >
+                        {t.title}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
@@ -631,6 +671,9 @@ export function TasksPage({assignments, courses}: TasksPageProps) {
                 {...form.register('dueDate')}
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
               />
+              {form.formState.errors.dueDate && (
+                <p className="text-xs text-red-600 mt-1">{form.formState.errors.dueDate.message}</p>
+              )}
             </div>
           </div>
 

@@ -64,7 +64,8 @@ export function AnalyticsPage({
   const [weightsModalOpen, setWeightsModalOpen] = useState(false);
   const [draftWeights, setDraftWeights] = useState(settings.healthScoreWeights);
 
-  const today = new Date();
+  const todayKey = format(new Date(), 'yyyy-MM-dd');
+  const today = useMemo(() => new Date(), [todayKey]);
   const courseMap = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
 
   const cutoffDate = useMemo(() => {
