@@ -1,6 +1,8 @@
+<div align="center">
+
 # CampusFlow — The Complete Student Life Management Hub
 
-> **Your Entire Student Life, Organized in One Place.**
+**Your Entire Student Life, Organized in One Place.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-4f46e5.svg)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-0ea5e9.svg)](https://react.dev/)
@@ -9,7 +11,30 @@
 [![IndexedDB](https://img.shields.io/badge/Storage-IndexedDB%20(Dexie)-10b981.svg)](https://dexie.org/)
 [![GitHub Pages Ready](https://img.shields.io/badge/Deploy-GitHub%20Pages-22c55e.svg)](./.github/workflows/deploy.yml)
 
-**CampusFlow** is a local-first, privacy-respecting student productivity suite built for university and college students. It unifies academic scheduling, course management, assignment workflows, attendance risk forecasting, CGPA calculations, Pomodoro focus tracking, Markdown study notes, visual analytics, and scholarly literature discovery in a single responsive workspace—without accounts, paywalls, tracking, or private backend servers.
+<br />
+
+<img src="./docs/images/campusflow-dashboard.jpg" alt="CampusFlow Overview Dashboard — Schedule, Daily Priorities, Attendance, CGPA, and Study Visualizations" width="100%" />
+
+</div>
+
+---
+
+## Overview
+
+**CampusFlow** is a local-first, privacy-focused student productivity suite designed for university and college students. Instead of scattering class schedules, assignment boards, attendance sheets, GPA calculators, Pomodoro timers, lecture notes, and reading lists across disconnected apps, CampusFlow unifies every academic workflow inside a single fast, responsive workspace—without user accounts, subscriptions, telemetry, or private backend servers.
+
+### Why CampusFlow?
+
+- **Local-First & Always Available:** Every academic record persists directly inside your browser's **IndexedDB** (`CampusFlowDB` via Dexie.js), keeping your workspace instant and fully functional offline.
+- **Real Academic Math, Zero Fabricated Data:** Attendance risk forecasts, CGPA calculations, Daily Priorities, Semester Health scores, and analytics charts are derived strictly from the student's actual stored records.
+- **Built for Everyday University Life:** Combines drag-and-drop scheduling, multi-scale CGPA tracking, Pomodoro focus sessions resilient to tab throttling, XSS-safe Markdown notes, and live open scholarly literature discovery.
+- **Portable & Deployable Anywhere:** Ships with schema-validated JSON backup/restore, `.ics` calendar export, and zero-config GitHub Actions deployment for **GitHub Pages**.
+
+<div align="center">
+  <img src="./docs/images/campusflow-analytics-dark.jpg" alt="CampusFlow Dark Mode — Student Analytics & Semester Health Indicator" width="100%" />
+  <br />
+  <sub><em>Student Analytics &amp; Semester Health Indicator in Dark Mode</em></sub>
+</div>
 
 ---
 
@@ -33,7 +58,7 @@
 | Module | Capabilities |
 | :--- | :--- |
 | **Overview Dashboard** | Personalized greeting, today's chronological class & event timeline, upcoming deadline countdowns, explainable **Daily Priorities**, CGPA progression, weekly study hours, and course attendance summary. |
-| **Courses & Course Detail** | Full CRUD for courses with credit hours, color tags, instructor metadata, weekly class slots, per-course grading scale overrides, and dedicated detail workspaces (`/courses/:courseId`). |
+| **Courses & Course Detail** | Full CRUD for courses with credit hours, color tags, instructor metadata, weekly recurring class slots, per-course grading scale overrides, and dedicated detail workspaces (`/courses/:courseId`). |
 | **Smart Academic Planner** | **Day, Week, Month, and Agenda** views uniting class schedules, assignments, exams, study blocks, and personal events with drag-and-drop rescheduling (`@dnd-kit`), recurring class sync, category filters, and `.ics` calendar export. |
 | **Tasks & Kanban** | **List, Drag-and-Drop Kanban** (`To Do`, `In Progress`, `Submitted`, `Completed`), and **Calendar** views with priority badges, overdue detection, course filtering, validated resource links, and confirmation dialogs. |
 | **Attendance & Risk Simulator** | Track `Present`, `Absent`, and `Excused` sessions with configurable excused-class policies (`exclude`, `count as present`, or `count as absent`), trend charts, and a live **Risk Simulator** computing exact recovery classes needed and safe future skips. |
@@ -64,6 +89,7 @@
 campusflow-student-hub/
 ├── .github/workflows/
 │   └── deploy.yml                  # CI lint + test + dynamic GitHub Pages deploy
+├── docs/images/                    # README UI previews (dashboard & dark analytics)
 ├── public/
 │   ├── .nojekyll                   # Bypass Jekyll processing on GitHub Pages
 │   └── favicon.svg                 # CampusFlow vector app icon
@@ -71,7 +97,7 @@ campusflow-student-hub/
 │   ├── components/
 │   │   ├── common/                 # AppShell, BrandLogo, EChartBox, Modal, StateViews, ToastProvider
 │   │   ├── courses/                # CourseFormModal with weekly schedule slots
-│   │   └── dashboard/              # OnboardingModal
+│   │   └── dashboard/                # OnboardingModal
 │   ├── hooks/                      # useCampusData (live IndexedDB queries), useTheme
 │   ├── pages/                      # Overview, Courses, CourseDetail, Planner, Tasks, Attendance,
 │   │                               # Grades, Focus, Notes, Analytics, Explore, Settings
@@ -149,13 +175,13 @@ CampusFlow's **Explore** module connects directly from the browser to three open
 
 - **100% Local Persistence:** All academic records are stored in your browser's **IndexedDB** (`CampusFlowDB`).
 - **Zero Telemetry:** No analytics trackers, third-party auth walls, or remote user databases exist.
-- **Portable Backups:** Navigate to **Settings → Data Backup & Restore** to export a complete JSON snapshot or restore/merge a backup after inspecting a conflict summary.
+- **Portable Backups:** Navigate to **Settings → JSON Data Backup & Restore** to export a complete JSON snapshot or restore/merge a backup after inspecting a conflict summary.
 
 ---
 
 ## Testing & Verification
 
-Automated tests cover critical calculation engines, IndexedDB persistence, backup import/export integrity, public API error/retry handling, and end-to-end UI flows using Vitest, React Testing Library, and `fake-indexeddb`:
+Automated tests cover calculation engines, IndexedDB persistence, JSON backup validation/import, public API error/retry handling, and end-to-end UI workflows using Vitest, React Testing Library, and `fake-indexeddb`:
 
 ```bash
 npm run lint
@@ -182,13 +208,20 @@ CampusFlow is pre-configured for zero-friction static hosting on **GitHub Pages*
 
 ## Author & Contributions
 
-Designed, engineered, and maintained by **Arafatullah Rifat** (`arafatullahrifat09@gmail.com`).
+**Creator & Lead Maintainer:** **Arafatullah Rifat** — [`arafatullahrifat09@gmail.com`](mailto:arafatullahrifat09@gmail.com)
 
-Contributions, bug reports, and feature suggestions are welcome:
+### Key Contributions
+- Architected and built the complete local-first **CampusFlow** student productivity platform with React 19, TypeScript, Tailwind CSS v4, and IndexedDB (Dexie.js).
+- Engineered core academic modules: Smart Academic Planner (`@dnd-kit` drag-and-drop & `.ics` export), Kanban Task Manager, Attendance Risk Simulator, multi-scale CGPA & Grade Improvement Simulator, timestamp-accurate Focus Room, XSS-safe Markdown Notes, and 8 Apache ECharts analytics views.
+- Integrated zero-key public scholarly discovery APIs (**Open Library**, **OpenAlex**, **Crossref**), schema-validated JSON backup/restore, automated Vitest/RTL test suites, and GitHub Actions CI/CD for GitHub Pages.
+
+### Contributing
+
+Contributions, bug reports, and feature ideas are welcome:
 
 1. Fork the repository and create a feature branch (`git checkout -b feat/your-improvement`).
-2. Ensure `npm run lint`, `npm test`, and `npm run build` pass without errors.
-3. Open a Pull Request describing your changes clearly.
+2. Make your changes and verify `npm run lint`, `npm test`, and `npm run build` pass cleanly.
+3. Open a Pull Request clearly describing your changes.
 
 ---
 
