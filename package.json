@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "CampusFlow — Local-first student life management hub for courses, schedules, tasks, attendance, CGPA, focus sessions, notes, analytics, and scholarly discovery.",
+  "homepage": "https://rifat-009.github.io/campusflow-student-hub/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rifat-009/campusflow-student-hub.git"
+  },
   "license": "MIT",
   "author": "Arafatullah Rifat <arafatullahrifat09@gmail.com>",
   "type": "module",

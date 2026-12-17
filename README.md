@@ -9,7 +9,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff.svg)](https://vitejs.dev/)
 [![IndexedDB](https://img.shields.io/badge/Storage-IndexedDB%20(Dexie)-10b981.svg)](https://dexie.org/)
-[![GitHub Pages Ready](https://img.shields.io/badge/Deploy-GitHub%20Pages-22c55e.svg)](./.github/workflows/deploy.yml)
+[![GitHub Pages Ready](https://img.shields.io/badge/Deploy-GitHub%20Pages-22c55e.svg)](https://rifat-009.github.io/campusflow-student-hub/)
+
+**Live Deployment:** [https://rifat-009.github.io/campusflow-student-hub/](https://rifat-009.github.io/campusflow-student-hub/)
 
 <br />
 
@@ -135,7 +137,7 @@ campusflow-student-hub/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/campusflow-student-hub.git
+git clone https://github.com/Rifat-009/campusflow-student-hub.git
 cd campusflow-student-hub
 
 # 2. Install dependencies
