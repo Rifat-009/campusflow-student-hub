@@ -1,0 +1,6 @@
+{
+  "name": "CampusFlow",
+  "description": "Your Entire Student Life, Organized in One Place — academic planner, tasks, attendance tracker, CGPA calculator, focus room, notes, analytics, and research discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
